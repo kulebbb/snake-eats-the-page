@@ -65,6 +65,17 @@ open snake-eats-the-page/opus-4-8/index.html   # Opus 4.8 版
 
 ---
 
+## 🤝 征集更多模型的答案（欢迎 PR）
+
+这个仓库想做成"同一道题的模型展览馆"。如果你手上有其他模型（Codex / Gemini / Grok / …），欢迎参与：
+
+1. 把同一句 prompt 喂给你的模型：**「创建一个本地 web 端的贪吃蛇游戏，打破常规，surprise me」**
+2. 产出物要求：单文件 `index.html`，零依赖、零构建，双击即玩
+3. 新建一个以模型命名的目录（如 `codex/`、`gemini-3/`），放入 `index.html`
+4. 在本 README 的对照表里加上一行（作品名 / 模型 / 一句话简介），提交 PR
+
+> 作者本人没有 Codex 订阅，特别欢迎 Codex 用户补位 🙏
+
 ## License
 
 [MIT](LICENSE)
