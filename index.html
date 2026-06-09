@@ -3,616 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="一个完全正常的贪吃蛇网页，没有任何异常。">
-<title>贪吃蛇 Classic —— 一个完全正常的网页</title>
+<meta name="description" content="同一道题，两个模型：打破常规的贪吃蛇 × 2">
+<title>贪吃蛇 × 2 — 同一道题，两个模型</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐍%3C/text%3E%3C/svg%3E">
 <style>
-  :root{
-    --paper:#f4efe6; --ink:#3a3631; --faint:#8a7f6a; --green:#1f7a3d;
-  }
   *{ box-sizing:border-box; margin:0; padding:0; }
   html,body{ height:100%; }
   body{
-    background:var(--paper); color:var(--ink);
     font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-    overflow:hidden; user-select:none; -webkit-user-select:none;
+    display:flex; flex-direction:column; min-height:100vh;
   }
-  #page{ height:100vh; display:flex; flex-direction:column; }
+  .topbar{
+    text-align:center; padding:14px 16px; background:#111; color:#eee;
+    font-size:14px; letter-spacing:2px;
+  }
+  .topbar b{ color:#5ff08a; }
+  .doors{ flex:1; display:flex; min-height:0; }
+  .door{
+    flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:18px; padding:40px 24px; text-decoration:none; text-align:center;
+    transition:flex .35s ease;
+  }
+  .door:hover{ flex:1.25; }
 
-  header{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:14px 28px; border-bottom:2px solid var(--ink);
+  .fable{ background:#f4efe6; color:#3a3631; border-right:2px solid #111; }
+  .fable .name{ font-size:34px; font-weight:800; letter-spacing:1px; }
+  .fable .tag{ font-size:15px; line-height:1.9; color:#8a7f6a; max-width:340px; }
+  .fable .badge{
+    font-family:ui-monospace,Menlo,monospace; font-size:13px;
+    border:2px solid #3a3631; border-radius:999px; padding:7px 18px;
+    background:#fffdf7; box-shadow:3px 3px 0 rgba(58,54,49,.2);
   }
-  .logo{ font-weight:800; letter-spacing:1px; font-size:18px; }
-  nav a{
-    color:var(--ink); text-decoration:none; margin-left:22px; font-size:14px;
-    border-bottom:1px dotted var(--faint);
+  .fable .go{
+    margin-top:6px; font-size:14px; border-bottom:2px solid #1f7a3d; color:#1f7a3d; font-weight:600;
   }
 
-  main{ flex:1; display:flex; align-items:center; justify-content:center; gap:48px; padding:20px; min-height:0; }
-  .col{ width:270px; }
-  h1{ font-size:26px; margin-bottom:12px; }
-  p.lead{ font-size:14px; line-height:1.95; }
-  ul.rules{ margin-top:14px; list-style:none; }
-  ul.rules li{ font-size:13px; line-height:2.05; color:var(--faint); }
-  ul.rules li::before{ content:"▸ "; color:var(--green); }
-
-  .boardwrap{ text-align:center; }
-  #board{
-    width:360px; height:360px; display:block;
-    background:#16211b; border:6px solid var(--ink); border-radius:8px;
-    box-shadow:0 8px 0 rgba(58,54,49,.18);
-    transition:transform .15s, border-color .15s;
+  .opus{
+    background:radial-gradient(ellipse at 30% 20%, #1a1438 0%, #0a0816 55%, #050410 100%);
+    color:#dcd6ff; position:relative; overflow:hidden;
   }
-  #board.busted{ transform:rotate(1.4deg); border-color:#a33b2e; }
-  .hint{ margin-top:10px; font-size:13px; color:var(--faint); font-family:ui-monospace,Menlo,monospace; }
-
-  .panel{
-    border:2px solid var(--ink); border-radius:8px; padding:14px 16px;
-    background:#fffdf7; box-shadow:4px 4px 0 rgba(58,54,49,.15);
+  .opus::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 30%, #fff8, transparent),
+      radial-gradient(1px 1px at 70% 15%, #fff6, transparent),
+      radial-gradient(1.5px 1.5px at 85% 60%, #fff7, transparent),
+      radial-gradient(1px 1px at 40% 80%, #fff5, transparent),
+      radial-gradient(2px 2px at 55% 45%, #fff4, transparent),
+      radial-gradient(1px 1px at 10% 65%, #fff6, transparent);
   }
-  .panel h3{ font-size:13px; color:var(--faint); font-weight:600; letter-spacing:2px; }
-  .panel .num{ font-family:ui-monospace,Menlo,monospace; font-size:30px; font-weight:700; margin-top:4px; }
-  .panel + .panel{ margin-top:16px; }
-  .ad{
-    margin-top:16px; border:2px dashed var(--faint); border-radius:8px;
-    padding:18px 16px; text-align:center; color:var(--faint); font-size:13px; line-height:1.9;
+  .opus .name{
+    font-size:34px; font-weight:300; letter-spacing:14px; text-indent:14px;
+    text-shadow:0 0 24px #7b6cff99;
   }
+  .opus .name small{ display:block; font-size:11px; letter-spacing:7px; color:#7d74b8; margin-top:8px; }
+  .opus .tag{ font-size:14px; line-height:2.1; color:#9a92c9; max-width:340px; }
+  .opus .badge{
+    font-family:ui-monospace,Menlo,monospace; font-size:13px;
+    border:1px solid #6c5fd699; border-radius:999px; padding:7px 18px;
+    color:#beb4f5; background:#16113080; box-shadow:0 0 18px #6c5fd633;
+  }
+  .opus .go{ margin-top:6px; font-size:14px; color:#8f80ff; border-bottom:1px solid #8f80ff; }
 
   footer{
-    padding:12px 28px; border-top:2px solid var(--ink);
-    font-size:12.5px; color:var(--faint); text-align:center;
+    text-align:center; padding:11px; background:#111; color:#777; font-size:12.5px;
   }
-
-  /* —— 可食用元素 —— */
-  .bite{ display:inline-block; }
-  [data-edible], #hud{ transition:transform .22s ease-in, opacity .22s ease-in; }
-  .gone{ transform:scale(.05) rotate(35deg) !important; opacity:0 !important; }
-
-  /* —— 第二阶段图层 —— */
-  #overlay{ position:fixed; inset:0; z-index:40; display:none; pointer-events:none; }
-  #hud{
-    position:fixed; top:14px; right:16px; z-index:50; display:none;
-    background:#16211b; color:#5ff08a; font-family:ui-monospace,Menlo,monospace;
-    font-size:14px; padding:9px 16px; border-radius:999px;
-    box-shadow:0 4px 14px rgba(0,0,0,.35);
+  footer a{ color:#aaa; }
+  @media (max-width:760px){
+    .doors{ flex-direction:column; }
+    .fable{ border-right:none; border-bottom:2px solid #111; }
   }
-  #toast{
-    position:fixed; left:50%; bottom:34px; z-index:60; pointer-events:none;
-    transform:translateX(-50%) translateY(16px);
-    background:#16211b; color:#f4efe6; padding:10px 20px; border-radius:999px;
-    font-size:14px; opacity:0; transition:.25s;
-  }
-  #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
-
-  #end{
-    position:fixed; inset:0; z-index:100; display:none;
-    align-items:center; justify-content:center;
-    background:rgba(10,14,11,.94); color:#f4efe6; text-align:center;
-  }
-  #end .emoji{ font-size:64px; }
-  #end h2{ font-size:34px; margin:14px 0 8px; letter-spacing:2px; }
-  #end .sub{ color:#b9ae97; font-size:15px; margin-bottom:10px; }
-  #end .stats{ font-family:ui-monospace,Menlo,monospace; font-size:14px; color:#8fdba6; margin-bottom:26px; }
-  #end button{
-    font-size:16px; padding:12px 28px; border:2px solid #f4efe6;
-    background:transparent; color:#f4efe6; border-radius:8px; cursor:pointer; font-family:inherit;
-  }
-  #end button:hover{ background:#f4efe6; color:#16211b; }
-
-  @keyframes shakeKF{
-    0%,100%{ transform:none; }
-    10%{ transform:translate(-7px,4px) rotate(-.5deg); }
-    25%{ transform:translate(6px,-5px) rotate(.4deg); }
-    40%{ transform:translate(-5px,-4px); }
-    55%{ transform:translate(7px,3px) rotate(.5deg); }
-    70%{ transform:translate(-4px,5px); }
-    85%{ transform:translate(4px,-3px) rotate(-.3deg); }
-  }
-  #page.shake{ animation:shakeKF .45s linear 2; }
-
-  @media (max-width:1020px){ .col{ display:none; } }
 </style>
 </head>
 <body>
+  <div class="topbar">同一道题 · 两个模型 — <b>「创建一个本地 web 端的贪吃蛇游戏，打破常规，surprise me」</b></div>
 
-<div id="page">
-  <header>
-    <span class="logo" data-edible>🐍 SNAKE CLASSIC™</span>
-    <nav>
-      <a href="#" data-edible>首页</a>
-      <a href="#" data-edible>排行榜</a>
-      <a href="#" data-edible>关于蛇</a>
-    </nav>
-  </header>
+  <div class="doors">
+    <a class="door fable" href="fable/">
+      <div class="name">🐍 贪吃蛇 Classic™</div>
+      <div class="tag">一个非常普通、完全正常的贪吃蛇网页。<br>蛇被牢牢锁在棋盘里（应该吧）。<br>建议：吃满 4 个苹果，并相信页脚说的话。</div>
+      <div class="badge">开发模型 · Claude Fable 5</div>
+      <div class="go">进入网页 →</div>
+    </a>
 
-  <main>
-    <div class="col">
-      <h1 class="chew">经典贪吃蛇</h1>
-      <p class="lead chew">这是一个非常普通、完全正常的贪吃蛇网页。蛇住在棋盘里，苹果长在棋盘里，一切都发生在棋盘里。请放心游玩。</p>
-      <ul class="rules">
-        <li class="chew">方向键 / WASD 移动</li>
-        <li class="chew">空格暂停，M 静音，R 重开</li>
-        <li class="chew">吃苹果会变长，咬到自己会输</li>
-        <li class="chew">蛇被牢牢锁在棋盘里（应该吧）</li>
-      </ul>
-    </div>
-
-    <div class="boardwrap">
-      <canvas id="board" width="360" height="360" data-edible></canvas>
-      <div class="hint" id="hint">[ 按方向键开始 ]</div>
-    </div>
-
-    <div class="col">
-      <div class="panel" data-edible>
-        <h3>得分</h3>
-        <div class="num" id="scoreNum">0</div>
-      </div>
-      <div class="panel" data-edible>
-        <h3>最高分</h3>
-        <div class="num">9999</div>
-      </div>
-      <div class="ad" data-edible>🧀 广告位招租<br>月租 ¥9.9，蛇见蛇爱</div>
-    </div>
-  </main>
-
-  <footer>
-    <span class="chew">© 2026 Snake Classic Inc. · 本页面绝对安全，蛇 100% 不会逃出棋盘 · 京ICP备00000001号</span>
-  </footer>
-</div>
-
-<canvas id="overlay"></canvas>
-<div id="hud"></div>
-<div id="toast"></div>
-
-<div id="end">
-  <div>
-    <div class="emoji" id="endEmoji">💀</div>
-    <h2 id="endTitle"></h2>
-    <div class="sub" id="endSub"></div>
-    <div class="stats" id="endStats"></div>
-    <button id="restart">再上一盘网页</button>
+    <a class="door opus" href="opus-4-8/">
+      <div class="name">奇点<small>SINGULARITY</small></div>
+      <div class="tag">在没有墙的虚空里，你是一缕游动的光。<br>唯一能困住你的，是你自己走过的轨迹。</div>
+      <div class="badge">开发模型 · Claude Opus 4.8</div>
+      <div class="go">坠入虚空 →</div>
+    </a>
   </div>
-</div>
 
-<script>
-'use strict';
-/* ===================== 基础 ===================== */
-const $ = s => document.querySelector(s);
-const CELL = 20, COLS1 = 18, ROWS1 = 18;
-const board = $('#board'), bctx = board.getContext('2d');
-const ov = $('#overlay'), octx = ov.getContext('2d');
-const hud = $('#hud'), toastEl = $('#toast');
-const endEl = $('#end'), endTitle = $('#endTitle'), endSub = $('#endSub'), endStats = $('#endStats');
-const scoreEl = $('#scoreNum'), hintEl = $('#hint');
-
-let state = 'idle';            // idle | p1 | breakout | p2 | dead | win
-let paused = false, muted = false, overlayOn = false;
-let dir = {x:1, y:0}, queue = [];
-let snake = [], food = {x:12, y:9};
-let snake2 = [], grow2 = 0, COLS2 = 0, ROWS2 = 0;
-let edibles = [], parts = [];
-let score = 0, eaten1 = 0, eaten2 = 0, finalServed = false;
-let startTime = 0, toastTimer = 0;
-let cracks = null, crackOrigin = {x:354, y:180};
-
-/* ===================== 音效 ===================== */
-let actx = null;
-function ensureAudio(){
-  if(!actx){ try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
-  if(actx && actx.state === 'suspended') actx.resume();
-}
-function beep(f, d = 0.08, type = 'square', v = 0.05, slideTo = 0){
-  if(muted || !actx) return;
-  const t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
-  o.type = type; o.frequency.setValueAtTime(f, t);
-  if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(1, slideTo), t + d);
-  g.gain.setValueAtTime(v, t);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(g); g.connect(actx.destination);
-  o.start(t); o.stop(t + d + 0.05);
-}
-function crunch(strong){
-  if(muted || !actx) return;
-  const n = (actx.sampleRate * (strong ? 0.18 : 0.09)) | 0;
-  const b = actx.createBuffer(1, n, actx.sampleRate), ch = b.getChannelData(0);
-  for(let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n);
-  const s = actx.createBufferSource(); s.buffer = b;
-  const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = strong ? 600 : 1100;
-  const g = actx.createGain(); g.gain.value = strong ? 0.3 : 0.16;
-  s.connect(f); f.connect(g); g.connect(actx.destination); s.start();
-}
-
-/* ===================== 杂项 ===================== */
-function toast(msg, ms = 2400){
-  toastEl.textContent = msg; toastEl.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
-}
-function setFavicon(emoji){
-  let l = document.querySelector('link[rel="icon"]');
-  if(!l){ l = document.createElement('link'); l.rel = 'icon'; document.head.appendChild(l); }
-  l.href = 'data:image/svg+xml,' + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">' + emoji + '</text></svg>');
-}
-/* 把 .chew 元素的文字拆成一口一口的小块（中文按 2 字一口，英文按词） */
-function chewify(){
-  document.querySelectorAll('.chew').forEach(el => {
-    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while(walker.nextNode()) nodes.push(walker.currentNode);
-    for(const n of nodes){
-      const frag = document.createDocumentFragment();
-      const re = /(\s+)|([㐀-鿿　-〿＀-￯]{1,2})|([^\s㐀-鿿　-〿＀-￯]+)/g;
-      let m;
-      while((m = re.exec(n.textContent))){
-        if(m[1]){ frag.appendChild(document.createTextNode(m[1])); }
-        else{
-          const s = document.createElement('span');
-          s.className = 'bite'; s.dataset.edible = '1'; s.textContent = m[0];
-          frag.appendChild(s);
-        }
-      }
-      n.parentNode.replaceChild(frag, n);
-    }
-  });
-}
-
-function sizeBoard(){
-  const d = window.devicePixelRatio || 1;
-  board.width = 360 * d; board.height = 360 * d;
-  bctx.setTransform(d, 0, 0, d, 0, 0);
-}
-function sizeOverlay(){
-  const d = window.devicePixelRatio || 1;
-  ov.width = innerWidth * d; ov.height = innerHeight * d;
-  ov.style.width = innerWidth + 'px'; ov.style.height = innerHeight + 'px';
-  octx.setTransform(d, 0, 0, d, 0, 0);
-  COLS2 = Math.floor(innerWidth / CELL);
-  ROWS2 = Math.floor(innerHeight / CELL);
-}
-
-/* ===================== 第一阶段：棋盘里的蛇 ===================== */
-function resetP1(){
-  snake = [{x:8,y:9},{x:7,y:9},{x:6,y:9}];
-  dir = {x:1, y:0}; queue = [];
-  spawnFood();
-}
-function spawnFood(){
-  do{
-    food = {x:(Math.random()*COLS1)|0, y:(Math.random()*ROWS1)|0};
-  }while(snake.some(s => s.x === food.x && s.y === food.y));
-}
-function applyQueue(){
-  while(queue.length){
-    const d = queue.shift();
-    if((d.x === -dir.x && d.y === -dir.y) || (d.x === dir.x && d.y === dir.y)) continue;
-    dir = d; break;
-  }
-}
-function tickP1(){
-  applyQueue();
-  const h = snake[0], nh = {x:h.x + dir.x, y:h.y + dir.y};
-  if(nh.x < 0 || nh.y < 0 || nh.x >= COLS1 || nh.y >= ROWS1)
-    return gameOver('撞墙了', '可惜……这条蛇本来还想给你看点别的');
-  const eating = nh.x === food.x && nh.y === food.y;
-  const body = eating ? snake : snake.slice(0, -1);
-  if(body.some(s => s.x === nh.x && s.y === nh.y))
-    return gameOver('咬到自己了', '可惜……这条蛇本来还想给你看点别的');
-  snake.unshift(nh);
-  if(eating){
-    score += 10; eaten1++; scoreEl.textContent = score;
-    beep(660, 0.07, 'square', 0.06, 880);
-    spawnFood();
-    if(eaten1 >= 4) return startBreakout();
-  }else{
-    snake.pop();
-  }
-}
-
-/* ===================== 越狱 ===================== */
-function genCracks(){
-  cracks = [];
-  const cy = 100 + Math.random() * 160;
-  crackOrigin = {x:354, y:cy};
-  for(let k = 0; k < 6; k++){
-    const pts = [[354, cy]];
-    let a = Math.PI + (k - 2.5) * 0.38 + (Math.random() - 0.5) * 0.3;
-    let x = 354, y = cy;
-    for(let i = 0; i < 6; i++){
-      a += (Math.random() - 0.5) * 0.9;
-      x += Math.cos(a) * (12 + Math.random() * 20);
-      y += Math.sin(a) * (12 + Math.random() * 20);
-      pts.push([x, y]);
-    }
-    cracks.push(pts);
-  }
-}
-function startBreakout(){
-  state = 'breakout';
-  genCracks();
-  $('#page').classList.add('shake');
-  board.classList.add('busted');
-  setFavicon('🐍');
-  beep(150, 0.8, 'sawtooth', 0.14, 40);
-  crunch(true);
-  setTimeout(() => crunch(true), 350);
-  setTimeout(() => {
-    $('#page').classList.remove('shake');
-    initPhase2();
-  }, 950);
-}
-
-/* ===================== 第二阶段：整张网页都是食物 ===================== */
-function buildEdibles(){
-  edibles = [];
-  document.querySelectorAll('#page [data-edible]').forEach(el => {
-    const r = el.getBoundingClientRect();
-    if(r.width < 4 || r.height < 4) return;
-    const big = !el.classList.contains('bite');
-    const area = r.width * r.height;
-    edibles.push({
-      el, big,
-      x:r.left - 3, y:r.top - 3, w:r.width + 6, h:r.height + 6,
-      points: big ? Math.min(150, Math.max(20, Math.round(area / 600))) : 5,
-      growth: big ? Math.min(6, Math.ceil(area / 9000)) : 1
-    });
-  });
-}
-function initPhase2(){
-  sizeOverlay();
-  ov.style.display = 'block'; overlayOn = true;
-  hud.style.display = 'block';
-  const r = board.getBoundingClientRect();
-  const gy = Math.max(1, Math.min(ROWS2 - 2, Math.round((r.top + r.height / 2) / CELL)));
-  const gx = Math.min(COLS2 - 2, Math.round(r.right / CELL) + 1);
-  snake2 = [];
-  for(let i = 0; i < snake.length + 2; i++) snake2.push({x:gx - i, y:gy});
-  dir = {x:1, y:0}; queue = []; grow2 = 0;
-  buildEdibles();
-  updateHud();
-  state = 'p2';
-  toast('🐍 它出来了！！现在，整张网页都是食物', 3200);
-}
-function updateHud(){
-  hud.textContent = '🐍 ' + score + ' 分 · 长度 ' + snake2.length;
-}
-function tickP2(){
-  applyQueue();
-  const h = snake2[0];
-  const nh = {x:(h.x + dir.x + COLS2) % COLS2, y:(h.y + dir.y + ROWS2) % ROWS2};
-  const body = grow2 > 0 ? snake2 : snake2.slice(0, -1);
-  if(body.some(s => s.x === nh.x && s.y === nh.y))
-    return gameOver('你被自己噎住了', '这张网页还剩 ' + edibles.length + ' 个零件没吃完');
-  snake2.unshift(nh);
-  if(grow2 > 0) grow2--; else snake2.pop();
-  const px = nh.x * CELL + CELL / 2, py = nh.y * CELL + CELL / 2;
-  for(let i = 0; i < edibles.length; i++){
-    const e = edibles[i];
-    if(px >= e.x && px <= e.x + e.w && py >= e.y && py <= e.y + e.h){
-      eatEdible(i); break;
-    }
-  }
-}
-function eatEdible(i){
-  const e = edibles.splice(i, 1)[0];
-  score += e.points; grow2 += e.growth; eaten2++;
-  e.el.classList.add('gone');
-  setTimeout(() => { e.el.style.visibility = 'hidden'; }, 260);
-  spawnParts(e.x + e.w / 2, e.y + e.h / 2, e.big ? 26 : 9, e.big);
-  crunch(e.big);
-  if(e.big) beep(180, 0.18, 'triangle', 0.08, 90);
-  document.title = document.title.length > 1 ? document.title.slice(0, -1) : '🐍';
-  updateHud();
-  if(e.isHud) return win();
-  if(!edibles.length) finalCourse();
-}
-function finalCourse(){
-  if(finalServed) return;
-  finalServed = true;
-  const r = hud.getBoundingClientRect();
-  edibles.push({el:hud, x:r.left - 4, y:r.top - 4, w:r.width + 8, h:r.height + 8,
-                big:true, isHud:true, points:200, growth:0});
-  toast('最后一道菜：右上角，你的计分板', 3600);
-  beep(523, 0.12, 'square', 0.06);
-  setTimeout(() => beep(659, 0.12, 'square', 0.06), 140);
-}
-
-/* ===================== 结局 ===================== */
-function showEnd(emoji, title, sub, stats){
-  $('#endEmoji').textContent = emoji;
-  endTitle.textContent = title;
-  endSub.textContent = sub;
-  endStats.textContent = stats;
-  endEl.style.display = 'flex';
-}
-function win(){
-  state = 'win';
-  document.title = '🐍';
-  const secs = Math.round((Date.now() - startTime) / 1000);
-  showEnd('🐍', '网页，吃完了', '连浏览器标签页的标题都没放过',
-    '得分 ' + score + ' · 最终体长 ' + snake2.length + ' · 吞掉 ' + eaten2 + ' 个页面零件 · 用时 ' + secs + ' 秒');
-  [523, 659, 784, 1047, 1319].forEach((f, i) => setTimeout(() => beep(f, 0.16, 'square', 0.07), i * 130));
-}
-function gameOver(title, sub){
-  state = 'dead';
-  beep(300, 0.5, 'sawtooth', 0.1, 60);
-  showEnd('💀', title, sub, '得分 ' + score);
-}
-
-/* ===================== 渲染 ===================== */
-function rr(c, x, y, w, h, r){
-  c.beginPath();
-  if(c.roundRect) c.roundRect(x, y, w, h, r); else c.rect(x, y, w, h);
-  c.fill();
-}
-function drawSnake(c, arr){
-  for(let i = arr.length - 1; i >= 1; i--){
-    const s = arr[i];
-    c.fillStyle = i % 2 ? '#27a455' : '#2fbf63';
-    rr(c, s.x * CELL + 1.5, s.y * CELL + 1.5, CELL - 3, CELL - 3, 5);
-  }
-  const h = arr[0];
-  c.fillStyle = '#46e87b';
-  rr(c, h.x * CELL + 0.5, h.y * CELL + 0.5, CELL - 1, CELL - 1, 6);
-  const cx = h.x * CELL + 10, cy = h.y * CELL + 10, px = -dir.y, py = dir.x;
-  c.fillStyle = '#fff';
-  c.beginPath(); c.arc(cx + dir.x * 4 + px * 4.5, cy + dir.y * 4 + py * 4.5, 2.6, 0, 7); c.fill();
-  c.beginPath(); c.arc(cx + dir.x * 4 - px * 4.5, cy + dir.y * 4 - py * 4.5, 2.6, 0, 7); c.fill();
-  c.fillStyle = '#10241a';
-  c.beginPath(); c.arc(cx + dir.x * 5.3 + px * 4.5, cy + dir.y * 5.3 + py * 4.5, 1.3, 0, 7); c.fill();
-  c.beginPath(); c.arc(cx + dir.x * 5.3 - px * 4.5, cy + dir.y * 5.3 - py * 4.5, 1.3, 0, 7); c.fill();
-}
-function boardRender(){
-  bctx.fillStyle = '#16211b';
-  bctx.fillRect(0, 0, 360, 360);
-  bctx.strokeStyle = 'rgba(255,255,255,.045)';
-  bctx.lineWidth = 1;
-  for(let i = 1; i < COLS1; i++){
-    bctx.beginPath(); bctx.moveTo(i * CELL, 0); bctx.lineTo(i * CELL, 360); bctx.stroke();
-    bctx.beginPath(); bctx.moveTo(0, i * CELL); bctx.lineTo(360, i * CELL); bctx.stroke();
-  }
-  bctx.fillStyle = '#e8503a';
-  bctx.beginPath(); bctx.arc(food.x * CELL + 10, food.y * CELL + 11, 7, 0, 7); bctx.fill();
-  bctx.fillStyle = '#7a4a2b';
-  bctx.fillRect(food.x * CELL + 9, food.y * CELL + 2, 2.5, 5);
-  drawSnake(bctx, snake);
-  if(state === 'idle'){
-    bctx.fillStyle = 'rgba(244,239,230,.92)';
-    bctx.font = '600 15px ui-monospace, Menlo, monospace';
-    bctx.textAlign = 'center';
-    bctx.fillText('按 方向键 开始', 180, 178);
-  }
-  if(cracks){
-    bctx.fillStyle = '#f4efe6';
-    bctx.beginPath(); bctx.arc(358, crackOrigin.y, 15, 0, 7); bctx.fill();
-    bctx.strokeStyle = '#f4efe6'; bctx.lineWidth = 2; bctx.lineJoin = 'round';
-    for(const pts of cracks){
-      bctx.beginPath(); bctx.moveTo(pts[0][0], pts[0][1]);
-      for(let i = 1; i < pts.length; i++) bctx.lineTo(pts[i][0], pts[i][1]);
-      bctx.stroke();
-    }
-    bctx.fillStyle = '#fff';
-    bctx.font = '800 18px ui-monospace, monospace';
-    bctx.textAlign = 'center';
-    bctx.fillText('?!', snake[0].x * CELL + 10, snake[0].y * CELL - 6);
-  }
-}
-function spawnParts(cx, cy, n, big){
-  const colors = ['#c9b896', '#8a7f6a', '#3a3631', '#2fbf63', '#f4efe6'];
-  for(let i = 0; i < n; i++){
-    const a = Math.random() * Math.PI * 2, sp = 1 + Math.random() * (big ? 4 : 2.5);
-    parts.push({
-      x:cx, y:cy, vx:Math.cos(a) * sp, vy:Math.sin(a) * sp - 1.5,
-      life:1, size:2 + Math.random() * (big ? 5 : 3),
-      color:colors[(Math.random() * colors.length) | 0]
-    });
-  }
-}
-function overlayRender(){
-  octx.clearRect(0, 0, innerWidth, innerHeight);
-  if(snake2.length) drawSnake(octx, snake2);
-  for(let i = parts.length - 1; i >= 0; i--){
-    const p = parts[i];
-    p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life -= 0.022;
-    if(p.life <= 0){ parts.splice(i, 1); continue; }
-    octx.globalAlpha = Math.max(0, p.life);
-    octx.fillStyle = p.color;
-    octx.fillRect(p.x, p.y, p.size, p.size);
-  }
-  octx.globalAlpha = 1;
-}
-
-/* ===================== 主循环 ===================== */
-let lastT = 0, acc = 0;
-function frame(t){
-  requestAnimationFrame(frame);
-  const dt = Math.min(60, t - lastT);
-  lastT = t;
-  if(!paused && (state === 'p1' || state === 'p2')){
-    acc += dt;
-    const iv = state === 'p1' ? 130 : Math.max(65, 105 - eaten2);
-    while(acc >= iv){
-      acc -= iv;
-      (state === 'p1' ? tickP1 : tickP2)();
-      if(state !== 'p1' && state !== 'p2'){ acc = 0; break; }
-    }
-  }
-  if(overlayOn) overlayRender(); else boardRender();
-}
-
-/* ===================== 输入 ===================== */
-function startP1(){
-  state = 'p1';
-  startTime = Date.now();
-  hintEl.textContent = '方向键转向 · 空格暂停 · M 静音';
-}
-function pushDir(x, y){
-  const last = queue.length ? queue[queue.length - 1] : dir;
-  if((x === -last.x && y === -last.y) || (x === last.x && y === last.y)) return;
-  if(queue.length < 3) queue.push({x, y});
-}
-function togglePause(){
-  if(state !== 'p1' && state !== 'p2') return;
-  paused = !paused;
-  toast(paused ? '已暂停 · 按空格继续' : '继续！', 1200);
-}
-const DIRS = {
-  ArrowUp:[0,-1], ArrowDown:[0,1], ArrowLeft:[-1,0], ArrowRight:[1,0],
-  KeyW:[0,-1], KeyS:[0,1], KeyA:[-1,0], KeyD:[1,0]
-};
-addEventListener('keydown', e => {
-  if(DIRS[e.code]){
-    e.preventDefault();
-    ensureAudio();
-    if(state === 'idle') startP1();
-    if(paused) togglePause();
-    const [x, y] = DIRS[e.code];
-    pushDir(x, y);
-  }else if(e.code === 'Space'){
-    e.preventDefault(); ensureAudio(); togglePause();
-  }else if(e.code === 'KeyM'){
-    muted = !muted; toast(muted ? '已静音' : '声音开启', 900);
-  }else if(e.code === 'KeyR'){
-    location.reload();
-  }
-});
-let touchStart = null;
-addEventListener('touchstart', e => {
-  touchStart = e.touches[0];
-  ensureAudio();
-  if(state === 'idle') startP1();
-}, {passive:true});
-addEventListener('touchend', e => {
-  if(!touchStart) return;
-  const t = e.changedTouches[0];
-  const dx = t.clientX - touchStart.clientX, dy = t.clientY - touchStart.clientY;
-  touchStart = null;
-  if(Math.abs(dx) + Math.abs(dy) < 24) return;
-  if(Math.abs(dx) > Math.abs(dy)) pushDir(Math.sign(dx), 0);
-  else pushDir(0, Math.sign(dy));
-});
-addEventListener('blur', () => {
-  if((state === 'p1' || state === 'p2') && !paused) togglePause();
-});
-$('#restart').addEventListener('click', () => location.reload());
-
-/* ===================== 调试钩子（仅供自动化测试） ===================== */
-window.__snakeDebug = {
-  get state(){ return state; },
-  get edibleCount(){ return edibles.length; },
-  forceBreakout(){
-    if(state === 'idle') startP1();
-    if(state === 'p1') startBreakout();
-  },
-  devour(){ while(edibles.length && !edibles[0].isHud) eatEdible(0); }
-};
-
-/* ===================== 启动 ===================== */
-chewify();
-sizeBoard();
-resetP1();
-setFavicon('🍎');
-requestAnimationFrame(t => { lastT = t; requestAnimationFrame(frame); });
-</script>
+  <footer>开源于 <a href="https://github.com/kulebbb/snake-eats-the-page">GitHub</a> · MIT License</footer>
 </body>
 </html>
