@@ -3,22 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="同一道题，两个模型：打破常规的贪吃蛇 × 2">
-<title>贪吃蛇 × 2 — 同一道题，两个模型</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🐍%3C/text%3E%3C/svg%3E">
+<meta name="description" content="同一道题，喂给不同的模型：打破常规的小游戏展览馆">
+<title>打破常规 · 同一道题 × 多个模型</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎮%3C/text%3E%3C/svg%3E">
 <style>
   *{ box-sizing:border-box; margin:0; padding:0; }
-  html,body{ height:100%; }
   body{
     font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-    display:flex; flex-direction:column; min-height:100vh;
+    display:flex; flex-direction:column; min-height:100vh; background:#111;
   }
   .topbar{
     text-align:center; padding:14px 16px; background:#111; color:#eee;
     font-size:14px; letter-spacing:2px;
   }
   .topbar b{ color:#5ff08a; }
-  .doors{ flex:1; display:flex; min-height:0; }
+  .qbar{
+    text-align:center; padding:10px 16px; background:#1b1b1b; color:#9a9a9a;
+    font-size:13px; letter-spacing:1px; border-top:1px solid #000;
+  }
+  .qbar b{ color:#ddd; }
+  .doors{ display:flex; min-height:58vh; }
   .door{
     flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:18px; padding:40px 24px; text-decoration:none; text-align:center;
@@ -65,6 +69,45 @@
   }
   .opus .go{ margin-top:6px; font-size:14px; color:#8f80ff; border-bottom:1px solid #8f80ff; }
 
+  .abyss{
+    background:radial-gradient(ellipse at 50% -30%, #0a2a40 0%, #04101f 55%, #02060d 100%);
+    color:#bfe8ff; position:relative; overflow:hidden; border-right:2px solid #111;
+  }
+  .abyss::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 15% 25%, #aee4ff66, transparent),
+      radial-gradient(1px 1px at 75% 10%, #aee4ff55, transparent),
+      radial-gradient(2px 2px at 88% 55%, #aee4ff44, transparent),
+      radial-gradient(1px 1px at 35% 75%, #aee4ff55, transparent),
+      radial-gradient(1.5px 1.5px at 60% 40%, #aee4ff44, transparent),
+      radial-gradient(1px 1px at 8% 60%, #aee4ff55, transparent);
+  }
+  .abyss .name{
+    font-size:34px; font-weight:800; letter-spacing:8px; text-indent:8px; color:#d9f6ff;
+    text-shadow:0 0 26px #37e6ff66;
+  }
+  .abyss .name small{ display:block; font-size:11px; font-weight:400; letter-spacing:5px; color:#5f87a3; margin-top:8px; }
+  .abyss .tag{ font-size:14px; line-height:2.1; color:#7fa9c4; max-width:360px; }
+  .abyss .tag em{ font-style:normal; color:#37e6ff; }
+  .abyss .badge{
+    font-family:ui-monospace,Menlo,monospace; font-size:13px;
+    border:1px solid #37e6ff66; border-radius:999px; padding:7px 18px;
+    color:#9adcf0; background:#06243580; box-shadow:0 0 18px #37e6ff33;
+  }
+  .abyss .go{ margin-top:6px; font-size:14px; color:#2cf5c3; border-bottom:1px solid #2cf5c3; }
+
+  .empty{ background:#141414; color:#666; }
+  .empty .slot{
+    border:2px dashed #3a3a3a; border-radius:16px; padding:46px 40px;
+    display:flex; flex-direction:column; gap:14px; align-items:center;
+    transition:border-color .3s;
+  }
+  .empty:hover .slot{ border-color:#5ff08a; }
+  .empty .plus{ font-size:44px; color:#444; font-weight:200; }
+  .empty .tag{ font-size:14px; line-height:2; color:#777; max-width:300px; }
+  .empty .go{ font-size:13px; color:#5ff08a; border-bottom:1px solid #5ff08a; }
+
   footer{
     text-align:center; padding:11px; background:#111; color:#777; font-size:12.5px;
   }
@@ -72,12 +115,15 @@
   @media (max-width:760px){
     .doors{ flex-direction:column; }
     .fable{ border-right:none; border-bottom:2px solid #111; }
+    .abyss{ border-right:none; border-bottom:2px solid #111; }
+    .door{ min-height:54vh; }
   }
 </style>
 </head>
 <body>
-  <div class="topbar">同一道题 · 两个模型 — <b>「创建一个本地 web 端的贪吃蛇游戏，打破常规，surprise me」</b></div>
+  <div class="topbar">同一道题 · 喂给不同的模型 — <b>「打破常规，surprise me」</b> 游戏展览馆</div>
 
+  <div class="qbar">第 1 题 ·「创建一个本地 web 端的<b>贪吃蛇</b>游戏，打破常规，surprise me」</div>
   <div class="doors">
     <a class="door fable" href="fable/">
       <div class="name">🐍 贪吃蛇 Classic™</div>
@@ -91,6 +137,24 @@
       <div class="tag">在没有墙的虚空里，你是一缕游动的光。<br>唯一能困住你的，是你自己走过的轨迹。</div>
       <div class="badge">开发模型 · Claude Opus 4.8</div>
       <div class="go">坠入虚空 →</div>
+    </a>
+  </div>
+
+  <div class="qbar">第 2 题 ·「创建一个本地 web 端的<b>扫雷</b>游戏，打破常规，surprise me」</div>
+  <div class="doors">
+    <a class="door abyss" href="minesweeper/fable/">
+      <div class="name">深渊扫雷<small>ABYSSWEEPER · ROGUELIKE</small></div>
+      <div class="tag">这不是普通扫雷——是一场下潜。<br>触雷不死：水雷会<em>真实引爆消失</em>，数字随之重算。<br>扫清一层，下潜 100 米。深渊没有尽头。</div>
+      <div class="badge">开发模型 · Claude Fable 5</div>
+      <div class="go">开始下潜 →</div>
+    </a>
+
+    <a class="door empty" href="https://github.com/kulebbb/snake-eats-the-page#-征集更多模型的答案欢迎-pr">
+      <div class="slot">
+        <div class="plus">＋</div>
+        <div class="tag">虚位以待。<br>把同一句 prompt 喂给你的模型，<br>提交 PR 把它的答案挂进展览馆。</div>
+        <div class="go">参与征集 →</div>
+      </div>
     </a>
   </div>
 
